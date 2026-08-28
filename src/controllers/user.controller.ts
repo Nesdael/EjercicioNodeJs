@@ -61,7 +61,7 @@ export const create = async (req: Request, res: Response) => {
     try{
         // El servicio devuelve el usuario ya sin la contrasena.
         const user = await userService.create(req.body);
-        res.status(201).json({message: 'Usarios creado con exito', user})
+        res.status(201).json({message: 'Usuario creado con exito', user})
     } catch(error){
         // MANEJO DE ERRORES POR TIPO: segun la clase del error se responde un
         // codigo distinto, lo que hace la API mucho mas util para el cliente

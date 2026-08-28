@@ -13,6 +13,42 @@ import Schedule from '../models/schedule.model.js';
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/schedules:
+ *   get:
+ *     summary: Consultar todas las jornadas
+ *     description: Aporta el schedule_id necesario para crear un clan.
+ *     tags:
+ *       - Catalogo
+ *     responses:
+ *       200:
+ *         description: Listado obtenido correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                   name:
+ *                     type: string
+ *                     enum:
+ *                       - am
+ *                       - pm
+ *                     example: am
+ *                   start_time:
+ *                     type: string
+ *                     example: "06:00:00"
+ *                   end_time:
+ *                     type: string
+ *                     example: "12:59:59"
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/', async (req: Request, res: Response) => {
    try{ 
     const schedules = await Schedule.findAll()

@@ -267,7 +267,11 @@ DB online
 Server running...
 ```
 
-La API queda en `http://localhost:3000/api`.
+La API queda en `http://localhost:3000/api`, y la documentación interactiva en:
+
+```
+http://localhost:3000/api/docs
+```
 
 ---
 
@@ -331,6 +335,51 @@ El payload del token contiene `{ id, role }`. Guardar el nombre del rol ahí evi
 | `checkRole(...roles)` | 403 | Autorización: comprueba que el rol esté permitido |
 
 Se encadenan en ese orden, siempre antes del controlador.
+
+---
+
+## Documentación Swagger
+
+Con el servidor corriendo, abre **http://localhost:3000/api/docs**. Están los 24 endpoints con lo que recibe y devuelve cada uno, y se pueden **probar desde el navegador** sin Postman.
+
+### Cómo autenticarte
+
+1. Despliega `POST /api/login` → **Try it out** → **Execute**
+2. Copia el `token` de la respuesta
+3. Botón **Authorize** (arriba a la derecha) → pega el token → **Authorize**
+4. Ya puedes ejecutar los endpoints con candado 🔒
+
+> En el campo de Authorize se pega **solo el token**, sin escribir `Bearer` delante. Eso lo agrega Swagger.
+
+### Cómo está montado
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| `swagger-jsdoc` | `src/config/swagger.ts` | Lee los comentarios `@openapi` de las rutas y genera la especificación |
+| `swagger-ui-express` | `src/app.ts` | Sirve esa especificación como página web en `/api/docs` |
+
+Las definiciones globales —19 esquemas, 6 respuestas de error reutilizables y el esquema de seguridad `bearerAuth`— viven en `src/config/swagger.ts`. Cada endpoint se documenta en un bloque de comentario encima de su `router.get/post/...`, y referencia esas definiciones con `$ref` en lugar de repetirlas.
+
+### Al agregar un endpoint
+
+1. Copia un bloque `@openapi` de una ruta parecida y ajusta URL, método y `tags`
+2. Si la entidad es nueva, agrega su esquema en `components.schemas` de `swagger.ts`
+3. Si necesita token, no olvides `security: - bearerAuth: []`
+
+**El contenido de esas anotaciones es YAML**, así que la indentación manda: 2 espacios por nivel y nunca tabulaciones. Un detalle que muerde: no escribas `clave: valor` dentro de un texto libre (ni entre comillas invertidas), porque YAML lo interpreta como un mapa anidado y descarta el bloque entero.
+
+### Importar a Postman
+
+`http://localhost:3000/api/docs.json` devuelve la especificación cruda. En Postman: **Import → Link**, pega esa URL y te arma la colección completa.
+
+### Si un endpoint no aparece
+
+| Síntoma | Causa |
+|---|---|
+| No sale en la página | Indentación del YAML mal, o un `: ` dentro de un texto libre |
+| Sale sin candado | Falta `security: - bearerAuth: []` |
+| El `$ref` no resuelve | El nombre no coincide con el de `components.schemas` |
+| Cambié la ruta y muestra la vieja | La anotación no se actualiza sola, hay que editarla |
 
 ---
 

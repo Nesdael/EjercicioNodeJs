@@ -14,6 +14,37 @@ import express, { type Request, type Response } from 'express';
 import Roles from '../models/role.model.js';
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/roles:
+ *   get:
+ *     summary: Consultar todos los roles
+ *     description: Aporta el role_id obligatorio al crear un usuario.
+ *     tags:
+ *       - Catalogo
+ *     responses:
+ *       200:
+ *         description: Listado obtenido correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                   name:
+ *                     type: string
+ *                     enum:
+ *                       - admin
+ *                       - team leader
+ *                       - coder
+ *                     example: coder
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/', async (req: Request, res: Response) => {
     try {
     const roles = await Roles.findAll();

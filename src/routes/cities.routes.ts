@@ -19,6 +19,36 @@ import Cities from '../models/cities.model.js';
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/cities:
+ *   get:
+ *     summary: Consultar todas las ciudades
+ *     description: Aporta el city_id que piden los formularios de usuario y de sede.
+ *     tags:
+ *       - Catalogo
+ *     responses:
+ *       200:
+ *         description: Listado de todas las ciudades
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                   name:
+ *                     type: string
+ *                     example: Medellin
+ *                   code_name:
+ *                     type: string
+ *                     example: "05001"
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/', async(req: Request, res: Response) => {
     try {
     const cities = await Cities.findAll();
@@ -28,6 +58,42 @@ router.get('/', async(req: Request, res: Response) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/cities/{id}:
+ *   get:
+ *     summary: Consultar una ciudad por id
+ *     tags:
+ *       - Catalogo
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la ciudad
+ *     responses:
+ *       200:
+ *         description: Ciudad encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 id:
+ *                   type: string
+ *                   example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                 name:
+ *                   type: string
+ *                   example: Medellin
+ *                 code_name:
+ *                   type: string
+ *                   example: "05001"
+ *       404:
+ *         description: Ciudad no encontrada
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/:id', async(req: Request, res: Response) => {
     try {
     // El id llega como texto y como texto se usa: las PK son UUID.

@@ -22,8 +22,41 @@ import express, { type Request, type Response } from 'express';
 import Campus from '../models/campus.model.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
 import { createSchemaCampus } from '../dto/campus.schema.js';
+import { checkRole, verifyToken } from '../middlewares/verifyToken.js';
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/campuses:
+ *   get:
+ *     summary: Consultar todas las sedes
+ *     tags:
+ *       - Sede
+ *     responses:
+ *       200:
+ *         description: Listado de todas las sedes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                   name:
+ *                     type: string
+ *                     example: riwi medellin
+ *                   city_id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890cd
+ *                   address:
+ *                     type: string
+ *                     example: calle 16 # 55-129, piso 3
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/', async (req: Request, res: Response) => {
     try{
     const campuses = await Campus.findAll();
@@ -33,6 +66,42 @@ router.get('/', async (req: Request, res: Response) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/campuses/{id}:
+ *   get:
+ *     summary: Consultar una sede por id
+ *     tags:
+ *       - Sede
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la sede
+ *     responses:
+ *       200:
+ *         description: Sede encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 id:
+ *                   type: string
+ *                   example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                 name:
+ *                   type: string
+ *                   example: riwi medellin
+ *                 address:
+ *                   type: string
+ *                   example: calle 16 # 55-129, piso 3
+ *       404:
+ *         description: Sede no encontrada
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/:id', async(req: Request, res: Response) => {
     try{
     // req.params siempre entrega texto, y las PK del proyecto son UUID, que es
@@ -51,7 +120,49 @@ router.get('/:id', async(req: Request, res: Response) => {
 
 // Unico endpoint de escritura del modulo. El middleware valida el body antes
 // de llegar aqui, por eso se puede desestructurar con confianza.
-router.post('/', validateRequest(createSchemaCampus) ,async (req: Request, res: Response) => {
+/**
+ * @swagger
+ * /api/campuses:
+ *   post:
+ *     summary: Crear una sede (solo admin)
+ *     tags:
+ *       - Sede
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/Campus'
+ *     responses:
+ *       201:
+ *         description: Sede creada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Campus created
+ *                 campus:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                     name:
+ *                       type: string
+ *                       example: riwi bogota
+ *       400:
+ *         description: Datos invalidos
+ *       401:
+ *         description: Token no proporcionado, invalido o expirado
+ *       403:
+ *         description: No tienes permiso para acceder
+ */
+router.post('/', verifyToken, checkRole("admin"), validateRequest(createSchemaCampus) ,async (req: Request, res: Response) => {
     try {
         const { name, city_id, address } = req.body;
 

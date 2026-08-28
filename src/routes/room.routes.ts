@@ -15,6 +15,39 @@ import express, { type Request, type Response } from 'express';
 import Room from '../models/room.model.js';
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/rooms:
+ *   get:
+ *     summary: Consultar todos los salones
+ *     description: Aporta el room_id necesario para crear un clan.
+ *     tags:
+ *       - Catalogo
+ *     responses:
+ *       200:
+ *         description: Listado obtenido correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                   name:
+ *                     type: string
+ *                     example: "1"
+ *                   capacity:
+ *                     type: integer
+ *                     example: 30
+ *                   campus_id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890cd
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/', async (req: Request, res: Response) => {
     try{
     const rooms = await Room.findAll();

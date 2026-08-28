@@ -13,6 +13,36 @@ import express, { type Request, type Response } from 'express';
 import TypeIdentification from '../models/type.identification.model.js';
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/type-identifications:
+ *   get:
+ *     summary: Consultar todos los tipos de documento
+ *     description: Aporta el type_identification_id del formulario de usuario.
+ *     tags:
+ *       - Catalogo
+ *     responses:
+ *       200:
+ *         description: Listado obtenido correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                   name:
+ *                     type: string
+ *                     example: cedula de ciudadania
+ *                   code_name:
+ *                     type: string
+ *                     example: cc
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/', async (req: Request, res: Response) => {
     try{
     const ti = await TypeIdentification.findAll()

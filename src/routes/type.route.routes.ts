@@ -13,6 +13,36 @@ import TypeRoute from '../models/type.route.model.js';
 
 
 const router = express.Router();
+/**
+ * @swagger
+ * /api/type-routes:
+ *   get:
+ *     summary: Consultar todos los tipos de ruta
+ *     description: Aporta el type_route_id necesario para crear un clan.
+ *     tags:
+ *       - Catalogo
+ *     responses:
+ *       200:
+ *         description: Listado obtenido correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     example: 665f1a2b-3c4d-4e6f-8890-1234567890ab
+ *                   name:
+ *                     type: string
+ *                     enum:
+ *                       - basica
+ *                       - avanzada
+ *                     example: basica
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get('/', async (req: Request, res: Response) => {
     try{
     const tr = await TypeRoute.findAll()
